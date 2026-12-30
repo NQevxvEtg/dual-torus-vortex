@@ -85,5 +85,6 @@ python3 scripts/render_schwarzschild_lens.py gif assets/schwarzschild-dual-lobe-
 
 ## Acknowledgments & References
 
+- **Dual-torus topology & conceptual inspiration:** Nassim Haramein and the [International Space Federation (ISF)](https://spacefed.com/), whose dual-torus / counter-rotating flow depictions (e.g., N. Haramein & E. A. Rauscher, *The Origin of Spin*) inspired the 3D dual-torus visualization.
 - **Schwarzschild GLSL geodesic reference:** [`s0xDk/ghostty-blackhole`](https://github.com/s0xDk/ghostty-blackhole) (`blackhole.glsl`).
 - **Spindle-cusp & Anti-Helmholtz MHD equilibrium:** H. Grad, *Theory of Cusp Geometries* (NYU Courant Institute / AEC Reports); Maxwell quadrupole coil geometry ($d = \frac{\sqrt{3}}{2}a$).
