@@ -20,7 +20,7 @@ First-principles Python + NumPy + Cairo volumetric and geodesic renderers separa
 \mathbf{B}_{\mathrm{AH}}(\rho, z) = \nabla \times \big[(A_\phi^- - A_\phi^+)\mathbf{e}_\phi\big] \approx B'(\rho\,\mathbf{e}_\rho - 2z\,\mathbf{e}_z)
 ```
 
-  Because the opposing coil fields cancel at the geometric center, $\mathbf{B}_{\mathrm{AH}}(0,0,0) = \mathbf{0}$ is a unique 3D quadrupole magnetic null and $|\mathbf{B}_{\mathrm{AH}}|$ increases monotonically outward in all directions. Under magnetostatic pressure balance $P(\mathbf{x}) + |\mathbf{B}_{\mathrm{AH}}(\mathbf{x})|^2 / (2\mu_0) = P_0$, plasma density naturally peaks at the origin without arbitrary coordinate blobs.
+  Because the opposing coil fields cancel at the geometric center, $`\mathbf{B}_{\mathrm{AH}}(0,0,0) = \mathbf{0}`$ is a unique 3D quadrupole magnetic null and $`|\mathbf{B}_{\mathrm{AH}}|`$ increases monotonically outward in all directions. Under magnetostatic pressure balance $`P(\mathbf{x}) + |\mathbf{B}_{\mathrm{AH}}(\mathbf{x})|^2 / (2\mu_0) = P_0`$, plasma density naturally peaks at the origin without arbitrary coordinate blobs.
 
 - **Conical Polar Vortex Funnels & Equatorial Inertial Plane ($\nabla \cdot (n\mathbf{u}) = 0$):**
   Inside the spherical crystal containment boundary ($r \le R_p$), the axisymmetric quadrupole cusp streamfunction
