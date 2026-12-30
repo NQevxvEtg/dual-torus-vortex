@@ -157,69 +157,42 @@ def mirror_uv(u):
 
 def eval_luminous_gradient_sky(u, v):
     """
-    Luminous purple / ultraviolet / amethyst / lilac 2D nebula sky matching the
-    Anti-Helmholtz dual-torus theme — with rich, organic 2D structure (NO grid,
+    Clean, simple horizontal purple / ultraviolet / amethyst / lilac gradient sky
+    matching the Anti-Helmholtz dual-torus theme (NO wiggly waves, NO grid lines,
     NO text, and NEVER near-black so the black hole shadow stays 100% round!).
 
-    Why 2D structure matters for the transparent glass lens effect:
-      A featureless vertical gradient changes almost nothing under horizontal
-      deflection (u -> u + du), hiding the refraction. Organic curved nebula
-      strata, silky lilac dust ribbons, and soft bokeh star-clouds let the eye
-      immediately read the bending, magnification, dual-lobe inversion inside
-      R_E, and concentric caustic compression around the photon ring.
+    Keeping the sky strictly horizontal (varying cleanly with v) makes the
+    dual-lobe / double-torus gravitational lensing geometry unmistakable:
+      - straight horizontal bands bend symmetrically over/under the Einstein ring
+      - the equatorial pinch waist forms clean cusps at (±R_E, 0)
+      - the inner inverted region flips top and bottom into concentric glass domes
     """
-    um = mirror_uv(u)
-    vm = mirror_uv(v)
+    vm = np.clip(mirror_uv(v), 0.0, 1.0)
 
-    # Organic 2D domain warp for billowing amethyst nebula clouds (no grid lines)
-    wx = um + 0.060 * np.sin(vm * 2.0 * math.pi * 2.0 + 0.7) + 0.025 * np.cos(um * 2.0 * math.pi * 3.0 - vm * 4.5)
-    wy = vm + 0.045 * np.sin(um * 2.0 * math.pi * 2.0 - 0.5) + 0.020 * np.cos(vm * 2.0 * math.pi * 4.0 + um * 5.0)
-
-    vw = np.clip(wy, 0.0, 1.0)
-
-    # Balanced luminous purple palette (all stops well above black: L ~ 0.34..0.72)
+    # Balanced luminous purple palette (all stops well above black: L ~ 0.34..0.78)
     stops = np.array([0.00, 0.16, 0.34, 0.46, 0.50, 0.54, 0.66, 0.84, 1.00])
     cols = np.array([
         [0.24, 0.15, 0.48],  # luminous deep indigo-violet
         [0.34, 0.20, 0.62],  # rich royal amethyst
         [0.48, 0.30, 0.76],  # vibrant ultraviolet orchid
-        [0.70, 0.54, 0.90],  # luminous soft lilac
-        [0.90, 0.80, 0.98],  # pearlescent lavender equator
-        [0.76, 0.52, 0.88],  # warm orchid-mauve
+        [0.72, 0.56, 0.92],  # luminous soft lilac
+        [0.92, 0.84, 0.99],  # pearlescent lavender equator
+        [0.78, 0.54, 0.90],  # warm orchid-mauve
         [0.62, 0.32, 0.74],  # glowing plum-magenta
         [0.44, 0.20, 0.58],  # velvet violet-plum
         [0.30, 0.14, 0.46],  # luminous smoky amethyst
     ], dtype=np.float32)
 
-    r = np.interp(vw, stops, cols[:, 0])
-    g = np.interp(vw, stops, cols[:, 1])
-    b = np.interp(vw, stops, cols[:, 2])
+    r = np.interp(vm, stops, cols[:, 0])
+    g = np.interp(vm, stops, cols[:, 1])
+    b = np.interp(vm, stops, cols[:, 2])
     base = np.stack([r, g, b], axis=-1)
 
-    # Smooth 2D billowing cloud modulation + delicate curved silk filaments
-    # so horizontal & vertical lens refraction both show dramatic glass warping!
-    billow = (
-        0.50
-        + 0.26 * np.sin(wx * 2.0 * math.pi * 3.0 + wy * 2.0 * math.pi * 2.0)
-        + 0.16 * np.cos(wx * 2.0 * math.pi * 5.0 - wy * 2.0 * math.pi * 4.0)
-        + 0.08 * np.sin(wx * 2.0 * math.pi * 9.0 + wy * 2.0 * math.pi * 7.0)
-    )
-    ribbons = (
-        0.50
-        + 0.32 * np.sin(wy * 2.0 * math.pi * 7.0 + 0.85 * np.sin(wx * 2.0 * math.pi * 2.5))
-        + 0.18 * np.cos(wy * 2.0 * math.pi * 13.0 - 0.55 * np.cos(wx * 2.0 * math.pi * 4.0))
-    )
-    # Sharp-yet-silky bright lilac ridges that bend into unmistakable glass arcs
-    ridge = np.power(np.clip(ribbons, 0.0, 1.0), 4.0)
-
-    mod = 0.78 + 0.28 * billow + 0.34 * ridge
-    sky = base * mod[..., None]
-
-    # Soft cool quartz-silver specular tint on the brightest nebula ridges
-    ridge_col = np.array([0.94, 0.88, 1.00], dtype=np.float32)
-    sky = sky * (1.0 - 0.32 * ridge[..., None]) + ridge_col * (0.32 * ridge[..., None])
-
-    return np.clip(sky, 0.0, 1.0)
+    # Clean, strictly horizontal tonal strata (no u-wiggles!) so the dual-lobe
+    # arches, pinch cusps, and glossy concentric inner wraps read effortlessly.
+    bands = 0.50 + 0.34 * np.sin(vm * 2.0 * math.pi * 6.0) + 0.16 * np.cos(vm * 2.0 * math.pi * 12.0)
+    mod = 0.86 + 0.26 * bands
+    return np.clip(base * mod[..., None], 0.0, 1.0)
 
 
 def hash21(px, py):
