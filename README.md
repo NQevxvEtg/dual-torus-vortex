@@ -2,8 +2,8 @@
 
 First-principles Python + NumPy + Cairo volumetric and geodesic renderers separating two distinct physical mechanisms that produce **dual-torus / dual-lobe** appearances in physics—without painted wireframes or ad-hoc flow textures:
 
-1. **General-Relativistic Optical Lensing (Schwarzschild Null Geodesics):** how a spherically symmetric black hole warps a continuous background sky into an apparent indented dual-lobe silhouette inside the Einstein ring while forming the relativistic $n = 1$ photon ring.
-2. **Flat-Space Anti-Helmholtz Quadrupole Spindle-Cusp Plasma (Electrodynamics & MHD):** how two opposing coaxial coils create an exact 3D magnetic null $\mathbf{B}(0) = \mathbf{0}$ at the center, trapping a high-pressure central plasma core while driving radial outward ejection along the equatorial neutral plane ($z = 0$) and counter-rotating helical return down two tapering polar vortex cones.
+1. **Flat-Space Anti-Helmholtz Quadrupole Spindle-Cusp Plasma (Electrodynamics & MHD):** how two opposing coaxial coils create an exact 3D magnetic null $\mathbf{B}(0) = \mathbf{0}$ at the center, trapping a high-pressure central plasma core while driving radial outward ejection along the equatorial neutral plane ($z = 0$) and counter-rotating helical return down two tapering polar vortex cones.
+2. **General-Relativistic Optical Lensing (Schwarzschild Null Geodesics):** how a spherically symmetric black hole warps a continuous background sky into an apparent indented dual-lobe silhouette inside the Einstein ring while forming the relativistic $n = 1$ photon ring.
 
 ---
 
