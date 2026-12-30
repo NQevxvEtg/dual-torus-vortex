@@ -35,7 +35,7 @@ First-principles Python + NumPy + Cairo volumetric and geodesic renderers separa
   - **Conical vortex implosion ($\rho \to 0$):** $u_z < 0$ (top) and $u_z > 0$ (bottom) draw flow back into the polar vortex mouths and straight down/up the tapering cones into the central core.
 
 - **Counter-Rotation & True 3D Lagrangian Streaklines:**
-  Crossing a radial ambipolar core electric field $\mathbf{E} \propto \mathbf{r}$ with the Anti-Helmholtz quadrupole field ($\mathbf{u}_\phi \propto (\mathbf{E} \times \mathbf{B}_{\text{AH}})/B^2$) counter-rotates the upper ($+\phi$) and lower ($-\phi$) hemispheres while vanishing identically on the $z = 0$ neutral midplane. Rather than painting separate Eulerian sine stripes onto each region, tapered Lagrangian comet-streaklines are advected along the exact $(3, 1)$ closed torus-knot streamline invariant
+  Crossing a radial ambipolar core electric field $\mathbf{E} \propto \mathbf{r}$ with the Anti-Helmholtz quadrupole field ($`\mathbf{u}_\phi \propto (\mathbf{E} \times \mathbf{B}_{\mathrm{AH}})/B^2`$) counter-rotates the upper ($+\phi$) and lower ($-\phi$) hemispheres while vanishing identically on the $z = 0$ neutral midplane. Rather than painting separate Eulerian sine stripes onto each region, tapered Lagrangian comet-streaklines are advected along the exact $(3, 1)$ closed torus-knot streamline invariant
 
 ```math
 \Phi_0(\mathbf{x}) = \mathrm{sgn}(z)\,\phi - \tilde{\phi}(\rho, |z|) - Q\,\theta_p(\rho, |z|), \qquad \mathbf{u}(\mathbf{x}) \cdot \nabla\Phi_0 \equiv 0
