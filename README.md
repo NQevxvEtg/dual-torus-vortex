@@ -16,14 +16,18 @@ First-principles Python + NumPy + Cairo volumetric and geodesic renderers separa
 - **Natural Central Core from Biot–Savart Magnetic Null ($\mathbf{B}(0) = \mathbf{0}$):**
   Evaluates the exact cylindrical magnetic field (via complete elliptic integrals $K(m), E(m)$ computed by vectorized Arithmetic–Geometric Mean) of an external Maxwell Anti-Helmholtz opposing coil pair ($d_c = \frac{\sqrt{3}}{2}a_c$, currents $\mp I$):
 
-  $$\mathbf{B}_{\text{AH}}(\rho, z) = \nabla \times \big[(A_\phi^- - A_\phi^+)\mathbf{e}_\phi\big] \approx B'(\rho\,\mathbf{e}_\rho - 2z\,\mathbf{e}_z)$$
+```math
+\mathbf{B}_{\mathrm{AH}}(\rho, z) = \nabla \times \big[(A_\phi^- - A_\phi^+)\mathbf{e}_\phi\big] \approx B'(\rho\,\mathbf{e}_\rho - 2z\,\mathbf{e}_z)
+```
 
-  Because the opposing coil fields cancel at the geometric center, $\mathbf{B}_{\text{AH}}(0,0,0) = \mathbf{0}$ is a unique 3D quadrupole magnetic null and $\|\mathbf{B}_{\text{AH}}\|$ increases monotonically outward in all directions. Under magnetostatic pressure balance $P(\mathbf{x}) + \frac{\|\mathbf{B}_{\text{AH}}(\mathbf{x})\|^2}{2\mu_0} = P_0$, plasma density naturally peaks at the origin without arbitrary coordinate blobs.
+  Because the opposing coil fields cancel at the geometric center, $\mathbf{B}_{\mathrm{AH}}(0,0,0) = \mathbf{0}$ is a unique 3D quadrupole magnetic null and $|\mathbf{B}_{\mathrm{AH}}|$ increases monotonically outward in all directions. Under magnetostatic pressure balance $P(\mathbf{x}) + |\mathbf{B}_{\mathrm{AH}}(\mathbf{x})|^2 / (2\mu_0) = P_0$, plasma density naturally peaks at the origin without arbitrary coordinate blobs.
 
 - **Conical Polar Vortex Funnels & Equatorial Inertial Plane ($\nabla \cdot (n\mathbf{u}) = 0$):**
   Inside the spherical crystal containment boundary ($r \le R_p$), the axisymmetric quadrupole cusp streamfunction
 
-  $$\Psi(\rho, z) = -\Psi_0\,\rho^2 z\,\frac{r_0^3}{(r^2 + r_0^2)^{3/2}}\left(1 - \frac{r^2}{R_p^2}\right), \qquad n\,\mathbf{u}_p = \frac{1}{\rho}\nabla\Psi \times \mathbf{e}_\phi$$
+```math
+\Psi(\rho, z) = -\Psi_0\,\rho^2 z\,\frac{r_0^3}{(r^2 + r_0^2)^{3/2}}\left(1 - \frac{r^2}{R_p^2}\right), \qquad n\,\mathbf{u}_p = \frac{1}{\rho}\nabla\Psi \times \mathbf{e}_\phi
+```
 
   yields an inner funnel profile $\rho_{\text{in}}(z) \propto \frac{|z|}{\sqrt{1 - z^2/R_p^2}}$—two apex-to-apex hyperbolic V-cones flaring into circular polar mouths at $|z| \to R_p$ and tapering monotonically down to a pinpoint entering the central null core—paired with an equatorial ring-cusp sheet at $z = 0$:
   - **Inertial-plane outward ejection ($z = 0$):** $u_\rho > 0$ ejects plasma radially outward from the central core to the equatorial rim.
@@ -33,7 +37,9 @@ First-principles Python + NumPy + Cairo volumetric and geodesic renderers separa
 - **Counter-Rotation & True 3D Lagrangian Streaklines:**
   Crossing a radial ambipolar core electric field $\mathbf{E} \propto \mathbf{r}$ with the Anti-Helmholtz quadrupole field ($\mathbf{u}_\phi \propto (\mathbf{E} \times \mathbf{B}_{\text{AH}})/B^2$) counter-rotates the upper ($+\phi$) and lower ($-\phi$) hemispheres while vanishing identically on the $z = 0$ neutral midplane. Rather than painting separate Eulerian sine stripes onto each region, tapered Lagrangian comet-streaklines are advected along the exact $(3, 1)$ closed torus-knot streamline invariant
 
-  $$\Phi_0(\mathbf{x}) = \mathrm{sgn}(z)\,\phi - \tilde{\phi}(\rho, |z|) - Q\,\theta_p(\rho, |z|), \qquad \mathbf{u}(\mathbf{x}) \cdot \nabla\Phi_0 \equiv 0$$
+```math
+\Phi_0(\mathbf{x}) = \mathrm{sgn}(z)\,\phi - \tilde{\phi}(\rho, |z|) - Q\,\theta_p(\rho, |z|), \qquad \mathbf{u}(\mathbf{x}) \cdot \nabla\Phi_0 \equiv 0
+```
 
   locking toroidal and poloidal spin along every 3D particle pathline (`0.39%` max relative 360° advection PDE residual, verified across all 8 directional components by 2D Lucas–Kanade pixel optical flow).
 
@@ -48,12 +54,16 @@ First-principles Python + NumPy + Cairo volumetric and geodesic renderers separa
 - **Exact Null Geodesics in the Schwarzschild Metric:**
   Integrates photon trajectories in Binet form ($u = 1/r$) via 180-step symplectic leapfrog with $16\times$ subpixel supersampling across the photon-sphere turning region ($r_{\text{ph}} = \frac{3}{2}r_s$, critical impact parameter $b_{\text{crit}} = \frac{3\sqrt{3}}{2}r_s \approx 2.598\,r_s$):
 
-  $$\frac{d^2 u}{d\varphi^2} + u = \frac{3}{2}\,r_s\,u^2$$
+```math
+\frac{d^2 u}{d\varphi^2} + u = \frac{3}{2}\,r_s\,u^2
+```
 
 - **Why an Apparent Dual-Lobe Silhouette Emerges Optically:**
   Under gravitational deflection onto a background sky plane at distance $D$,
 
-  $$\mathbf{x}_{\text{src}} = \mathbf{x}\left(1 - \frac{R_E^2}{r^2}\right), \qquad R_E = \sqrt{2 r_s D}$$
+```math
+\mathbf{x}_{\mathrm{src}} = \mathbf{x}\left(1 - \frac{R_E^2}{r^2}\right), \qquad R_E = \sqrt{2 r_s D}
+```
 
   - The source horizon $y_{\text{src}} = 0$ maps to $y\,\big(1 - R_E^2/r^2\big) = 0$—the union of the equatorial line $y = 0$ and the Einstein circle $r = R_E$, pinching into sharp cusps at $(\pm R_E, 0)$.
   - Inside the Einstein ring ($b_{\text{crit}} < r < R_E$), $(1 - R_E^2/r^2) < 0$ inverts the upper and lower background hemispheres into two nested inner domes around the black hole shadow ($b < b_{\text{crit}}$) and the emergent $n = 1$ inner photon ring.
