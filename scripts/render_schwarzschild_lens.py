@@ -21,6 +21,7 @@ import os
 import sys
 import tempfile
 import subprocess
+import multiprocessing as mp
 import numpy as np
 import cairo
 import gi
@@ -156,39 +157,38 @@ def mirror_uv(u):
 
 def eval_luminous_gradient_sky(u, v):
     """
-    Balanced, mid-to-bright luminous color gradient (NEVER dark/black at top or bottom!).
-    Why balanced luminance matters:
-      In our previous dark-edged gradient, v=0 and v=1 were nearly black, which merged
-      with the top and bottom of the black hole shadow and made the hole look rectangular!
-      Here EVERY stop from v=0 to v=1 maintains rich, luminous brightness (L ~ 0.38..0.68),
-      so the black hole shadow and its emergent n=1 inner photon ring remain 100% ROUND
-      around all 360 degrees, while mirrorUV naturally wraps the smooth gradient into
-      authentic concentric double-torus domes and pinch cusps!
+    Luminous purple / ultraviolet / amethyst / lilac 2D nebula sky matching the
+    Anti-Helmholtz dual-torus theme — with rich, organic 2D structure (NO grid,
+    NO text, and NEVER near-black so the black hole shadow stays 100% round!).
+
+    Why 2D structure matters for the transparent glass lens effect:
+      A featureless vertical gradient changes almost nothing under horizontal
+      deflection (u -> u + du), hiding the refraction. Organic curved nebula
+      strata, silky lilac dust ribbons, and soft bokeh star-clouds let the eye
+      immediately read the bending, magnification, dual-lobe inversion inside
+      R_E, and concentric caustic compression around the photon ring.
     """
     um = mirror_uv(u)
     vm = mirror_uv(v)
 
-    # Very gentle organic cloud undulation (pure smooth silk gradient, zero grid, zero lines)
-    vw = np.clip(
-        vm
-        + 0.010 * np.sin(um * 2.0 * math.pi + vm * 5.0)
-        + 0.005 * np.cos(um * 4.0 * math.pi - vm * 9.0),
-        0.0,
-        1.0,
-    )
+    # Organic 2D domain warp for billowing amethyst nebula clouds (no grid lines)
+    wx = um + 0.060 * np.sin(vm * 2.0 * math.pi * 2.0 + 0.7) + 0.025 * np.cos(um * 2.0 * math.pi * 3.0 - vm * 4.5)
+    wy = vm + 0.045 * np.sin(um * 2.0 * math.pi * 2.0 - 0.5) + 0.020 * np.cos(vm * 2.0 * math.pi * 4.0 + um * 5.0)
 
-    # Iso-luminous / balanced twilight-pastel-jewel gradient (bright & saturated all the way 0..1!)
-    stops = np.array([0.00, 0.16, 0.32, 0.44, 0.50, 0.56, 0.68, 0.84, 1.00])
+    vw = np.clip(wy, 0.0, 1.0)
+
+    # Balanced luminous purple palette (all stops well above black: L ~ 0.34..0.72)
+    stops = np.array([0.00, 0.16, 0.34, 0.46, 0.50, 0.54, 0.66, 0.84, 1.00])
     cols = np.array([
-        [0.20, 0.38, 0.72],  # luminous royal periwinkle-sapphire (bright enough to contrast sharply with black!)
-        [0.22, 0.50, 0.80],  # rich celestial cerulean
-        [0.34, 0.64, 0.86],  # silky sky-azure
-        [0.58, 0.70, 0.88],  # soft opalescent ice-lavender
-        [0.84, 0.76, 0.82],  # luminous pearl-blush horizon equator
-        [0.88, 0.62, 0.66],  # soft rose-apricot glow
-        [0.84, 0.44, 0.54],  # rich coral-rose
-        [0.72, 0.32, 0.48],  # luminous velvet berry-rose
-        [0.54, 0.24, 0.46],  # rich twilight plum-amethyst (vividly distinct from black!)
+        [0.24, 0.15, 0.48],  # luminous deep indigo-violet
+        [0.34, 0.20, 0.62],  # rich royal amethyst
+        [0.48, 0.30, 0.76],  # vibrant ultraviolet orchid
+        [0.70, 0.54, 0.90],  # luminous soft lilac
+        [0.90, 0.80, 0.98],  # pearlescent lavender equator
+        [0.76, 0.52, 0.88],  # warm orchid-mauve
+        [0.62, 0.32, 0.74],  # glowing plum-magenta
+        [0.44, 0.20, 0.58],  # velvet violet-plum
+        [0.30, 0.14, 0.46],  # luminous smoky amethyst
     ], dtype=np.float32)
 
     r = np.interp(vw, stops, cols[:, 0])
@@ -196,16 +196,30 @@ def eval_luminous_gradient_sky(u, v):
     b = np.interp(vw, stops, cols[:, 2])
     base = np.stack([r, g, b], axis=-1)
 
-    # Soft, smooth atmospheric tonal strata (pure gentle sine waves in [0.84, 1.16] — NEVER dark,
-    # NEVER sharp lines — just enough smooth gradient variation so the transparent double-torus
-    # domes, 9 & 3 o'clock pinch cusps, and concentric inner wraps read effortlessly!)
-    soft_bands = (
+    # Smooth 2D billowing cloud modulation + delicate curved silk filaments
+    # so horizontal & vertical lens refraction both show dramatic glass warping!
+    billow = (
         0.50
-        + 0.28 * np.sin(vw * 2.0 * math.pi * 5.0 + 0.35 * np.sin(um * 2.0 * math.pi))
-        + 0.16 * np.cos(vw * 2.0 * math.pi * 11.0 - 0.25 * np.cos(um * 4.0 * math.pi))
+        + 0.26 * np.sin(wx * 2.0 * math.pi * 3.0 + wy * 2.0 * math.pi * 2.0)
+        + 0.16 * np.cos(wx * 2.0 * math.pi * 5.0 - wy * 2.0 * math.pi * 4.0)
+        + 0.08 * np.sin(wx * 2.0 * math.pi * 9.0 + wy * 2.0 * math.pi * 7.0)
     )
-    mod = 0.84 + 0.30 * soft_bands
-    return np.clip(base * mod[..., None], 0.0, 1.0)
+    ribbons = (
+        0.50
+        + 0.32 * np.sin(wy * 2.0 * math.pi * 7.0 + 0.85 * np.sin(wx * 2.0 * math.pi * 2.5))
+        + 0.18 * np.cos(wy * 2.0 * math.pi * 13.0 - 0.55 * np.cos(wx * 2.0 * math.pi * 4.0))
+    )
+    # Sharp-yet-silky bright lilac ridges that bend into unmistakable glass arcs
+    ridge = np.power(np.clip(ribbons, 0.0, 1.0), 4.0)
+
+    mod = 0.78 + 0.28 * billow + 0.34 * ridge
+    sky = base * mod[..., None]
+
+    # Soft cool quartz-silver specular tint on the brightest nebula ridges
+    ridge_col = np.array([0.94, 0.88, 1.00], dtype=np.float32)
+    sky = sky * (1.0 - 0.32 * ridge[..., None]) + ridge_col * (0.32 * ridge[..., None])
+
+    return np.clip(sky, 0.0, 1.0)
 
 
 def hash21(px, py):
@@ -336,11 +350,13 @@ class VerbatimGhosttyGradientRenderer:
 
         layout = PangoCairo.create_layout(ctx)
         layout.set_markup(
-            '<span font="DejaVu Sans Bold 9.2" letter_spacing="1800" foreground="#FFF2EA" alpha="95%">'
-            'PURE LENS  ·  DOUBLE-TORUS BLACK HOLE</span>'
-            '<span font="DejaVu Sans 9.0" letter_spacing="900" foreground="#D8EAFF" alpha="88%">'
-            '   (SCHWARZSCHILD GRAVITATIONAL LENSING)</span>'
+            '<span font="DejaVu Sans Bold 9.2" letter_spacing="1600" foreground="#F2D6FF" alpha="96%">'
+            'SCHWARZSCHILD BLACK HOLE</span>'
+            '<span font="DejaVu Sans 9.0" letter_spacing="900" foreground="#D2B4FF" alpha="88%">'
+            '   (DUAL-LOBE GRAVITATIONAL LENS)</span>'
         )
+        t_w_px, _ = layout.get_pixel_size()
+        assert 26 + t_w_px < self.W - 240, f"Header title too wide: {t_w_px}px"
         ctx.move_to(26, 15.0)
         PangoCairo.show_layout(ctx, layout)
 
@@ -433,19 +449,19 @@ class VerbatimGhosttyGradientRenderer:
         ctx.fill_preserve()
 
         brd_grad = cairo.LinearGradient(card_x, card_y, card_x + card_w, card_y)
-        brd_grad.add_color_stop_rgba(0.0, 0.94, 0.68, 0.72, 0.55)
-        brd_grad.add_color_stop_rgba(0.5, 0.92, 0.88, 0.96, 0.42)
-        brd_grad.add_color_stop_rgba(1.0, 0.56, 0.78, 0.96, 0.55)
+        brd_grad.add_color_stop_rgba(0.0, 0.82, 0.56, 0.98, 0.58)
+        brd_grad.add_color_stop_rgba(0.5, 0.92, 0.84, 1.00, 0.44)
+        brd_grad.add_color_stop_rgba(1.0, 0.66, 0.52, 0.96, 0.58)
         ctx.set_source(brd_grad)
         ctx.set_line_width(1.15)
         ctx.stroke()
 
         div_y = card_y + 56
         div_grad = cairo.LinearGradient(card_x + 22, div_y, card_x + card_w - 22, div_y)
-        div_grad.add_color_stop_rgba(0.0, 0.94, 0.68, 0.72, 0.0)
-        div_grad.add_color_stop_rgba(0.24, 0.90, 0.78, 0.86, 0.26)
-        div_grad.add_color_stop_rgba(0.76, 0.68, 0.82, 0.95, 0.26)
-        div_grad.add_color_stop_rgba(1.0, 0.56, 0.78, 0.96, 0.0)
+        div_grad.add_color_stop_rgba(0.0, 0.82, 0.56, 0.98, 0.0)
+        div_grad.add_color_stop_rgba(0.24, 0.84, 0.66, 0.98, 0.28)
+        div_grad.add_color_stop_rgba(0.76, 0.72, 0.62, 0.96, 0.28)
+        div_grad.add_color_stop_rgba(1.0, 0.66, 0.52, 0.96, 0.0)
         ctx.set_source(div_grad)
         ctx.set_line_width(0.85)
         ctx.move_to(card_x + 22, div_y)
@@ -586,17 +602,17 @@ class VerbatimGhosttyGradientRenderer:
         # --- THREE-COLUMN EXPLANATION ROW ---
         cols = [
             (
-                "#E0CCF8",
+                "#E6CCFF",
                 "PINCH WAIST  ·  y<sub>src</sub> = 0",
                 '<i>y</i> = 0 ∪ <i>r</i> = <i>R</i><sub>E</sub>  at cusps (±<i>R</i><sub>E</sub>, 0)',
             ),
             (
-                "#F4A6B4",
+                "#D2A2FF",
                 "INVERTED LOBES  ·  b<sub>crit</sub> &lt; r &lt; R<sub>E</sub>",
                 '1 − <i>R</i><sub>E</sub>²/<i>r</i>² &lt; 0  flips sky into inner domes',
             ),
             (
-                "#8CC8FA",
+                "#B8D4FF",
                 "PHOTON RING &amp; SHADOW  ·  b<sub>crit</sub>",
                 '<i>r</i><sub>ph</sub> = 1.5 <i>r</i><sub>s</sub>  loops light; <i>b</i> &lt; 2.60 <i>r</i><sub>s</sub> falls in',
             ),
@@ -759,6 +775,23 @@ def save_png(rgb_u8, path):
     surf.write_to_png(path)
 
 
+_WORKER_RENDERER = None
+
+
+def _init_worker():
+    global _WORKER_RENDERER
+    os.environ["OMP_NUM_THREADS"] = "1"
+    _WORKER_RENDERER = VerbatimGhosttyGradientRenderer(width=960, height=620)
+
+
+def _render_worker(args):
+    i, n_frames, frame_dir = args
+    phase = i / n_frames
+    frame = _WORKER_RENDERER.render_frame(phase)
+    save_png(frame, os.path.join(frame_dir, f"frame_{i:04d}.png"))
+    return i
+
+
 def main():
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     mode = sys.argv[1] if len(sys.argv) > 1 else "test"
@@ -770,23 +803,24 @@ def main():
     out_path = sys.argv[2] if len(sys.argv) > 2 else default_out
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
 
-    renderer = VerbatimGhosttyGradientRenderer(width=960, height=620)
-    print(f"Exact blackhole.glsl LUT ready: b_crit={B_CRIT:.4f} r_s, R_E={renderer.R_E:.3f} r_s (D={renderer.LENS_DEPTH} r_s)")
-
     if mode == "test":
+        renderer = VerbatimGhosttyGradientRenderer(width=960, height=620)
+        print(f"Exact blackhole.glsl LUT ready: b_crit={B_CRIT:.4f} r_s, R_E={renderer.R_E:.3f} r_s (D={renderer.LENS_DEPTH} r_s)")
         frame = renderer.render_frame(0.0)
         save_png(frame, out_path)
         print(f"Saved test frame -> {out_path}")
     elif mode == "gif":
         n_frames = int(sys.argv[3]) if len(sys.argv) > 3 else 96
         fps = int(sys.argv[4]) if len(sys.argv) > 4 else 24
+        n_workers = min(12, os.cpu_count() or 4)
         with tempfile.TemporaryDirectory(prefix="schwarzschild_lens_") as frame_dir:
-            for i in range(n_frames):
-                phase = i / n_frames
-                frame = renderer.render_frame(phase)
-                save_png(frame, os.path.join(frame_dir, f"frame_{i:04d}.png"))
-                if (i + 1) % 16 == 0 or i == n_frames - 1:
-                    print(f"Rendered {i + 1}/{n_frames} frames", flush=True)
+            tasks = [(i, n_frames, frame_dir) for i in range(n_frames)]
+            with mp.Pool(processes=n_workers, initializer=_init_worker) as pool:
+                done = 0
+                for _ in pool.imap_unordered(_render_worker, tasks):
+                    done += 1
+                    if done % 16 == 0 or done == n_frames:
+                        print(f"Rendered {done}/{n_frames} frames", flush=True)
 
             palette_path = os.path.join(frame_dir, "palette.png")
             subprocess.run([
